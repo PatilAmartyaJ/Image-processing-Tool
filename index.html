@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processing Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container mt-4">
+        <h1 class="text-center mb-4">Image Processing Tool</h1>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Upload Image</h5>
+                    </div>
+                    <div class="card-body">
+                        <input type="file" id="imageInput" class="form-control mb-3" accept="image/*">
+                        <div class="text-center">
+                            <img id="originalImage" class="img-fluid d-none" alt="Original Image">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Processed Image</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <canvas id="outputCanvas" class="img-fluid d-none"></canvas>
+                        </div>
+                        <div class="mt-3 text-center">
+                            <button id="downloadBtn" class="btn btn-primary d-none">Download Processed Image</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Processing Options</h5>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="processingTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="enhancement-tab" data-bs-toggle="tab" data-bs-target="#enhancement" type="button" role="tab">Enhancement</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="noise-tab" data-bs-toggle="tab" data-bs-target="#noise" type="button" role="tab">Noise Reduction</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="edge-tab" data-bs-toggle="tab" data-bs-target="#edge" type="button" role="tab">Edge Detection</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="grayscale-tab" data-bs-toggle="tab" data-bs-target="#grayscale" type="button" role="tab">Grayscale</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content p-3" id="processingTabContent">
+                    <!-- Image Enhancement Options -->
+                    <div class="tab-pane fade show active" id="enhancement" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <button id="histogramEqualization" class="btn btn-outline-primary w-100">Histogram Equalization</button>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <button id="clahe" class="btn btn-outline-primary w-100">CLAHE</button>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <button id="sharpen" class="btn btn-outline-primary w-100">Sharpen</button>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label for="brightnessRange" class="form-label">Brightness</label>
+                                <input type="range" class="form-range" id="brightnessRange" min="-100" max="100" value="0">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="contrastRange" class="form-label">Contrast</label>
+                                <input type="range" class="form-range" id="contrastRange" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Noise Reduction Options -->
+                    <div class="tab-pane fade" id="noise" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <button id="medianBlur" class="btn btn-outline-primary w-100">Median Filter</button>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <button id="gaussianBlur" class="btn btn-outline-primary w-100">Gaussian Blur</button>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <button id="bilateralFilter" class="btn btn-outline-primary w-100">Bilateral Filter</button>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label for="kernelSizeRange" class="form-label">Kernel Size</label>
+                                <input type="range" class="form-range" id="kernelSizeRange" min="3" max="25" step="2" value="3">
+                                <div class="text-center" id="kernelSizeValue">3 x 3</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Edge Detection Options -->
+                    <div class="tab-pane fade" id="edge" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <button id="sobelEdge" class="btn btn-outline-primary w-100">Sobel</button>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <button id="cannyEdge" class="btn btn-outline-primary w-100">Canny</button>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <button id="laplacianEdge" class="btn btn-outline-primary w-100">Laplacian</button>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3" id="cannyThresholds">
+                            <div class="col-md-6 mb-3">
+                                <label for="cannyThreshold1" class="form-label">Threshold 1</label>
+                                <input type="range" class="form-range" id="cannyThreshold1" min="0" max="500" value="100">
+                                <div class="text-center" id="threshold1Value">100</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="cannyThreshold2" class="form-label">Threshold 2</label>
+                                <input type="range" class="form-range" id="cannyThreshold2" min="0" max="500" value="200">
+                                <div class="text-center" id="threshold2Value">200</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Grayscale Conversion Options -->
+                    <div class="tab-pane fade" id="grayscale" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <button id="averageGray" class="btn btn-outline-primary w-100">Average</button>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <button id="luminosityGray" class="btn btn-outline-primary w-100">Luminosity</button>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <button id="desaturationGray" class="btn btn-outline-primary w-100">Desaturation</button>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-primary dropdown-toggle w-100" type="button" id="singleChannelDropdown" data-bs-toggle="dropdown">
+                                        Single Channel
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" id="redChannel">Red Channel</a></li>
+                                        <li><a class="dropdown-item" href="#" id="greenChannel">Green Channel</a></li>
+                                        <li><a class="dropdown-item" href="#" id="blueChannel">Blue Channel</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal" id="loadingModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Loading OpenCV.js...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script async src="https://docs.opencv.org/4.7.0/opencv.js" onload="onOpenCvReady();" type="text/javascript"></script>
+    <script src="script.js"></script>
+</body>
+</html>
